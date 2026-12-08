@@ -82,7 +82,7 @@ const app = document.getElementById('app');
 const toast = t => { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 900); };
 let raf = 0;
 
-const SHIELD_SVG = `<svg viewBox="0 0 120 64" aria-hidden="true"><path d="M10,46 Q60,-6 110,46 Q60,30 10,46Z" fill="#4fc3f7"/><path d="M10,46 Q60,-6 110,46" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/><text x="60" y="38" text-anchor="middle" font-family="Inter,sans-serif" font-weight="900" font-size="12" fill="#003781">COVERED</text></svg>`;
+const SHIELD_SVG = `<svg viewBox="0 0 120 64" aria-hidden="true"><path d="M10,46 Q60,-6 110,46 Q60,30 10,46Z" fill="#4fc3f7"/><path d="M10,46 Q60,-6 110,46" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/></svg>`;
 const CHAOS_SVG = `<svg viewBox="0 0 120 64" aria-hidden="true"><circle cx="30" cy="34" r="12" fill="#ff7a1a"/><circle cx="30" cy="34" r="6" fill="#ffd36b"/><path d="M21,25 L6,8 L27,23Z" fill="#ffb020" opacity=".8"/>
 <path d="M62,10 L54,34 L62,34 L56,56 L72,28 L64,28 L70,10Z" fill="#ffd400"/><path d="M90,20 h16 l-2,28 h-12z" fill="#e9f4ff" opacity=".8"/><path d="M92,30 h12 l-1,17 h-10z" fill="#c2410c"/></svg>`;
 
@@ -197,7 +197,6 @@ function play() {
     ctx.shadowColor = '#4fc3f7'; ctx.shadowBlur = 18;
     ctx.fillStyle = 'rgba(79,195,247,.92)'; ctx.beginPath(); ctx.moveTo(sx - w / 2, sy + 12); ctx.quadraticCurveTo(sx, sy - 44, sx + w / 2, sy + 12); ctx.lineTo(sx + w / 2 - 8, sy + 16); ctx.quadraticCurveTo(sx, sy - 8, sx - w / 2 + 8, sy + 16); ctx.closePath(); ctx.fill();
     ctx.shadowBlur = 0; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx - w / 2, sy + 12); ctx.quadraticCurveTo(sx, sy - 44, sx + w / 2, sy + 12); ctx.stroke();
-    ctx.fillStyle = '#003781'; ctx.font = `900 ${Math.round(W * .03)}px Inter,sans-serif`; ctx.textAlign = 'center'; ctx.fillText('COVERED', sx, sy - 1);
     ctx.restore();
   }
 
