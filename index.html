@@ -32,13 +32,13 @@ h1 span{color:var(--sky)}
 .rule b{display:block;color:var(--txt);font-size:15px}
 .hud{display:flex;justify-content:space-between;align-items:center}
 .clock{font:900 30px Inter,sans-serif;color:var(--sky)}
-.line{min-height:64px;margin:8px 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:clamp(24px,7.4vw,34px);color:var(--sky);padding:4px 10px;white-space:nowrap}
+.line{min-height:64px;margin:8px 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:clamp(20px,6.2vw,30px);color:var(--sky);padding:4px 10px;white-space:nowrap}
 .line .ghost{color:#24497f}
 .arena{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000c22}
 .arena canvas{display:block;width:100%;aspect-ratio:3/4;touch-action:none;cursor:grab}
 .hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:800 13px Inter,sans-serif;color:#fff;opacity:.85;pointer-events:none;transition:opacity .4s}
 .reveal{text-align:center;margin-top:18px}
-.reveal .ar{white-space:nowrap;font-size:clamp(30px,9vw,44px);color:var(--sky);line-height:1.35}
+.reveal .ar{white-space:nowrap;font-size:clamp(24px,7.4vw,38px);color:var(--sky);line-height:1.35}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--txt);color:var(--bg);padding:9px 16px;border-radius:10px;font:800 15px Inter,sans-serif;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;white-space:nowrap}
 .toast.on{opacity:1}
 /* ESS page */
@@ -73,10 +73,10 @@ h1 span{color:var(--sky)}
 document.addEventListener('dblclick', e => e.preventDefault(), {passive: false});
 document.addEventListener('gesturestart', e => e.preventDefault(), {passive: false});
 {
-const LINE = 'نفس الموقف بس مطمن';
-const CHARS = [...LINE];
+const LINE = 'دائماً مأمنينك ومطمنينك';
+const CHARS = LINE.match(/\S[\u064B-\u0652]*|\s/g);
 const NEED = CHARS.filter(c => c !== ' ').length;
-const PER_BLOCK = 2, TIME = 12;
+const PER_BLOCK = 3, TIME = 12;
 const IMG = 'https://ess.gg/wp-content/uploads/html-page-publisher/ess-2027/assets/';
 const app = document.getElementById('app');
 const toast = t => { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 900); };
@@ -90,7 +90,7 @@ function intro() {
   cancelAnimationFrame(raf);
   app.innerHTML = `<div class="k">A GAME FOR THE ALLIANZ TEAM · FROM YASMINE AT FWZ</div>
   <h1>Shield the <span>streak</span></h1>
-  <p>Final round. Your gamer is one win away from the trophy, and the sky picked today to fall. First, watch it go wrong. Then rewind and play it again, this time with you holding the shield. You have <b>${TIME} seconds</b> to keep the chaos off him and unlock how the moment ends.</p>
+  <p>Final round. Your gamer is one win away from the trophy, and the sky picked today to fall. First, watch it go wrong. Then rewind and play it again, this time with you holding the shield. You have <b>${TIME} seconds</b> to keep the chaos off him and unlock a line you already know.</p>
   <div class="rules"><div class="rule">${SHIELD_SVG}<b>Drag the shield</b>left and right</div><div class="rule">${CHAOS_SVG}<b>Block the chaos</b>fireballs, lightning, flying tea</div></div>
   <button class="btn" id="go">Start the round</button>`;
   document.getElementById('go').onclick = play;
@@ -111,9 +111,8 @@ function play() {
   const stars = Array.from({length: 40}, () => [Math.random(), Math.random() * .55, Math.random() * 1.4 + .3]);
   const KINDS = ['fire', 'fire', 'bolt', 'fire', 'tea', 'fire', 'slipper', 'bolt'];
   const BLOCK_MSG = {fire: ['Blocked!', 'Not today, fireball', 'Covered'], bolt: ['Zap denied', 'Covered'], tea: ['Saved the keyboard', 'Tea? Not on the setup'], slipper: ['Slipper denied', 'Not even mum gets through']};
-  const draw = () => { let n = 0, out = '';
-    for (const c of CHARS) { if (c === ' ') { out += ' '; continue; } if (n < got) out += c; n++; }
-    const rest = CHARS.slice(out.length).map(c => c === ' ' ? ' ' : '•').join('');
+  const draw = () => { let n = 0, out = '', rest = '';
+    for (const c of CHARS) { if (c === ' ') { (n < got ? out += ' ' : rest += ' '); continue; } if (n < got) out += c; else rest += '•'; n++; }
     document.getElementById('ln').innerHTML = `<span>${out}</span><span class="ghost">${rest}</span>`; };
   draw();
   const setX = e => { const r = cv.getBoundingClientRect(); sh.tx = Math.max(0, Math.min(W, (e.clientX - r.left) * W / r.width)); document.getElementById('hint').style.opacity = 0; };
