@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Shield the Streak: A Game for Allianz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Cairo:wght@700;900&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, calm and a little funny, like Allianz Egypt's everyday-chaos ads: chaos happens, it just lands softer when you're covered.
+   IDEA: a gamer one win from the trophy while the sky falls: fireballs, lightning, a flying tea glass and a mum's slipper. You hold the shield.
+   PICTURE: a night arena with a gamer at his desk; a blue shield you drag left and right.
+   COLOUR and TYPE: Allianz deep blue and sky blue with white, Inter; Cairo for the Arabic line; ESS page in ESS navy, lime and cyan with Chakra Petch.
+   LAYOUT: one phone column: intro, 12-second shield round, Arabic reveal, ESS pitch with reply CTA. */
+:root{color-scheme:dark;--bg:#001a3d;--panel:#06275a;--line:#14407e;--txt:#f4f8ff;--mute:#a9bde0;--blue:#003781;--sky:#4fc3f7;--sun:#ffb300;
+--ess:#0a1020;--ess2:#111a33;--lime:#c6ff3d;--cyan:#38e1ff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--txt);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.app{max-width:460px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));min-height:100svh;display:flex;flex-direction:column}
+h1{font:900 clamp(40px,12vw,54px)/1 Inter,sans-serif;letter-spacing:-1px;margin:8px 0 12px}
+h1 span{color:var(--sky)}
+.k{font:800 12.5px Inter,sans-serif;color:var(--sky);letter-spacing:.6px}
+.muted{color:var(--mute)}
+.ar{font-family:Cairo,sans-serif;font-weight:900;direction:rtl;unicode-bidi:isolate}
+.btn{display:block;width:100%;min-height:56px;margin-top:16px;border:0;border-radius:14px;background:var(--sky);color:var(--bg);font:900 19px Inter,sans-serif;letter-spacing:.3px}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;font-size:14px;color:var(--mute)}
+.rule svg{width:100%;height:64px;display:block;margin:0 auto 6px}
+.rule b{display:block;color:var(--txt);font-size:15px}
+.hud{display:flex;justify-content:space-between;align-items:center}
+.clock{font:900 30px Inter,sans-serif;color:var(--sky)}
+.line{min-height:64px;margin:8px 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:clamp(28px,8.5vw,38px);color:var(--sky);padding:4px 10px}
+.line .ghost{color:#24497f}
+.arena{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000c22}
+.arena canvas{display:block;width:100%;aspect-ratio:3/4;touch-action:none;cursor:grab}
+.hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:800 13px Inter,sans-serif;color:#fff;opacity:.85;pointer-events:none;transition:opacity .4s}
+.reveal{text-align:center;margin-top:18px}
+.reveal .ar{font-size:clamp(38px,11vw,52px);color:var(--sky);line-height:1.35}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--txt);color:var(--bg);padding:9px 16px;border-radius:10px;font:800 15px Inter,sans-serif;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;white-space:nowrap}
+.toast.on{opacity:1}
+/* ESS page */
+.ess{background:var(--ess);margin:-14px -14px -24px;padding:0 0 calc(24px + env(safe-area-inset-bottom))}
+.hero{position:relative;min-height:330px;background:#0a1020;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.hero .in{position:relative;padding:calc(18px + env(safe-area-inset-top)) 16px 18px;display:flex;flex-direction:column;justify-content:flex-end;min-height:330px;background:linear-gradient(transparent 20%,rgba(10,16,32,.95))}
+.ek{font:700 13px 'Chakra Petch',sans-serif;color:var(--lime);letter-spacing:.5px}
+.ess h2{font:700 34px/1.05 'Chakra Petch',sans-serif;margin:6px 0 8px;text-wrap:balance}
+.ess h3{font:700 22px/1.1 'Chakra Petch',sans-serif;margin:22px 0 8px}
+.ess .pad{padding:0 16px}
+.estats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.estat{background:var(--ess2);border:1px solid #1e2a4d;border-radius:12px;padding:12px}
+.estat b{display:block;font:700 30px 'Chakra Petch',sans-serif;color:var(--lime)}
+.estat span{font-size:13px;color:#b8c3e0}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 16px 8px;margin:0 0 4px}
+.strip img{flex:none;width:72%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;scroll-snap-align:start;background:#111a33}
+.idea{background:var(--ess2);border-left:3px solid var(--cyan);border-radius:10px;padding:12px 14px;margin:8px 0}
+.idea b{color:var(--cyan)}
+.cta{background:var(--lime);color:var(--ess);border-radius:14px;padding:16px;margin:16px 0 0}
+.cta b{font:700 22px/1.15 'Chakra Petch',sans-serif;display:block}
+.sig{margin-top:14px;font-size:14px;color:#b8c3e0}.sig b{color:#fff}
+.copy{background:transparent;border:1px solid #2b3a66;border-radius:8px;padding:6px 12px;font-size:13px;margin-left:6px}
+.note{font-size:12px;color:#7d89aa;margin-top:10px}
+.go-ess{display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--lime);color:var(--ess);border-radius:12px;width:100%;min-height:54px;margin-top:14px;font:700 17px 'Chakra Petch',sans-serif;letter-spacing:.5px}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+document.addEventListener('dblclick', e => e.preventDefault(), {passive: false});
+document.addEventListener('gesturestart', e => e.preventDefault(), {passive: false});
+{
+const LINE = 'إجهز للدنيا تجهزلك';
+const CHARS = [...LINE];
+const NEED = CHARS.filter(c => c !== ' ').length;
+const PER_BLOCK = 2, TIME = 12;
+const IMG = 'https://ess.gg/wp-content/uploads/html-page-publisher/ess-2027/assets/';
+const app = document.getElementById('app');
+const toast = t => { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 900); };
+let raf = 0;
+
+const SHIELD_SVG = `<svg viewBox="0 0 120 64" aria-hidden="true"><path d="M10,46 Q60,-6 110,46 Q60,30 10,46Z" fill="#4fc3f7"/><path d="M10,46 Q60,-6 110,46" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/><text x="60" y="38" text-anchor="middle" font-family="Inter,sans-serif" font-weight="900" font-size="13" fill="#003781">Allianz</text></svg>`;
+const CHAOS_SVG = `<svg viewBox="0 0 120 64" aria-hidden="true"><circle cx="30" cy="34" r="12" fill="#ff7a1a"/><circle cx="30" cy="34" r="6" fill="#ffd36b"/><path d="M21,25 L6,8 L27,23Z" fill="#ffb020" opacity=".8"/>
+<path d="M62,10 L54,34 L62,34 L56,56 L72,28 L64,28 L70,10Z" fill="#ffd400"/><path d="M90,20 h16 l-2,28 h-12z" fill="#e9f4ff" opacity=".8"/><path d="M92,30 h12 l-1,17 h-10z" fill="#c2410c"/></svg>`;
+
+function intro() {
+  cancelAnimationFrame(raf);
+  app.innerHTML = `<div class="k">A GAME FOR THE ALLIANZ TEAM · FROM YASMINE AT FWZ</div>
+  <h1>Shield the <span>streak</span></h1>
+  <p>Final round. Your gamer is one win away from the trophy, and the sky picked today to fall. You have <b>${TIME} seconds</b>: drag the shield, keep the chaos off him, and unlock a line you already know.</p>
+  <div class="rules"><div class="rule">${SHIELD_SVG}<b>Drag the shield</b>left and right</div><div class="rule">${CHAOS_SVG}<b>Block the chaos</b>fireballs, lightning, flying tea</div></div>
+  <button class="btn" id="go">Start the round</button>`;
+  document.getElementById('go').onclick = play;
+}
+
+function play() {
+  app.innerHTML = `<div class="hud"><span class="k">SHIELD THE STREAK</span><span class="clock" id="clk">${TIME}</span></div>
+  <div class="line ar" id="ln"></div>
+  <div class="arena"><canvas id="cv" aria-label="Game area: drag to move the shield"></canvas><div class="hint" id="hint">← Drag the shield →</div></div>`;
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  let W = 0, H = 0;
+  const size = () => { W = cv.clientWidth; H = W * 4 / 3; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size(); addEventListener('resize', size);
+  let got = 0, left = TIME, over = false, next = .5, shake = 0, hurt = 0, kindIdx = 0;
+  const sh = {x: W / 2, tx: W / 2};
+  const items = [], pops = [];
+  const stars = Array.from({length: 40}, () => [Math.random(), Math.random() * .55, Math.random() * 1.4 + .3]);
+  const KINDS = ['fire', 'fire', 'bolt', 'fire', 'tea', 'fire', 'slipper', 'bolt'];
+  const BLOCK_MSG = {fire: ['Blocked!', 'Not today, fireball', 'Covered'], bolt: ['Zap denied', 'Covered'], tea: ['Saved the keyboard', 'Tea? Not on the setup'], slipper: ['Slipper denied', 'Not even mum gets through']};
+  const draw = () => { let n = 0, out = '';
+    for (const c of CHARS) { if (c === ' ') { out += ' '; continue; } if (n < got) out += c; n++; }
+    const rest = CHARS.slice(out.length).map(c => c === ' ' ? ' ' : '•').join('');
+    document.getElementById('ln').innerHTML = `<span>${out}</span><span class="ghost">${rest}</span>`; };
+  draw();
+  const setX = e => { const r = cv.getBoundingClientRect(); sh.tx = Math.max(0, Math.min(W, (e.clientX - r.left) * W / r.width)); document.getElementById('hint').style.opacity = 0; };
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); setX(e); });
+  cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons || e.pressure) setX(e); });
+  cv.tabIndex = 0; cv.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') sh.tx -= W * .12; if (e.key === 'ArrowRight') sh.tx += W * .12; sh.tx = Math.max(0, Math.min(W, sh.tx)); });
+
+  const geo = () => ({shY: H * .58, shW: W * .34, gx: W / 2, groundY: H * .9, zone: W * .26});
+  function spawn() {
+    const g = geo(), kind = KINDS[kindIdx++ % KINDS.length];
+    const sx = W * (.1 + Math.random() * .8), tx = g.gx + (Math.random() - .5) * g.zone * 1.6;
+    const T = 1.35 + Math.random() * .3, sy = -20;
+    items.push({kind, x: sx, y: sy, vx: (tx - sx) / T, vy: (g.groundY - 40 - sy) / T, rot: 0, done: false});
+  }
+  function burst(x, y, col, n) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, s = 60 + Math.random() * 140; pops.push({x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: .5, col}); } }
+
+  function drawItem(it) {
+    ctx.save(); ctx.translate(it.x, it.y);
+    if (it.kind === 'fire') {
+      const a = Math.atan2(it.vy, it.vx); ctx.rotate(a);
+      const tg = ctx.createLinearGradient(-40, 0, 0, 0); tg.addColorStop(0, 'rgba(255,80,0,0)'); tg.addColorStop(1, 'rgba(255,140,30,.9)');
+      ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(-44, 0); ctx.lineTo(0, -11); ctx.lineTo(0, 11); ctx.fill();
+      const rg = ctx.createRadialGradient(2, 0, 2, 0, 0, 14); rg.addColorStop(0, '#fff4c2'); rg.addColorStop(.45, '#ffb020'); rg.addColorStop(1, '#ff4d00');
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill();
+    } else if (it.kind === 'bolt') {
+      ctx.rotate(Math.atan2(it.vy, it.vx) - Math.PI / 2); ctx.fillStyle = '#ffe14d'; ctx.shadowColor = '#ffe14d'; ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.moveTo(-4, -22); ctx.lineTo(8, -22); ctx.lineTo(2, -4); ctx.lineTo(10, -4); ctx.lineTo(-6, 22); ctx.lineTo(-1, 3); ctx.lineTo(-9, 3); ctx.closePath(); ctx.fill();
+    } else if (it.kind === 'tea') {
+      it.rot += .12; ctx.rotate(it.rot);
+      ctx.fillStyle = 'rgba(230,244,255,.85)'; ctx.beginPath(); ctx.moveTo(-9, -13); ctx.lineTo(9, -13); ctx.lineTo(7, 13); ctx.lineTo(-7, 13); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#c2410c'; ctx.beginPath(); ctx.moveTo(-8, -4); ctx.lineTo(8, -4); ctx.lineTo(6.5, 12); ctx.lineTo(-6.5, 12); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(-6, -11, 2, 20);
+    } else {
+      it.rot += .2; ctx.rotate(it.rot);
+      ctx.fillStyle = '#8b5a2b'; ctx.beginPath(); ctx.ellipse(0, 0, 9, 19, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e04f5f'; ctx.fillRect(-10, -6, 20, 7);
+    }
+    ctx.restore();
+  }
+  function drawScene(dt) {
+    const g = geo();
+    ctx.save(); if (shake > 0) ctx.translate((Math.random() - .5) * 10 * shake, (Math.random() - .5) * 10 * shake);
+    const sky = ctx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#000a1f'); sky.addColorStop(.7, '#001a3d'); sky.addColorStop(1, '#002a5c');
+    ctx.fillStyle = sky; ctx.fillRect(-10, -10, W + 20, H + 20);
+    ctx.fillStyle = '#fff'; for (const [x, y, r] of stars) { ctx.globalAlpha = .5; ctx.beginPath(); ctx.arc(x * W, y * H, r, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1;
+    // floor
+    ctx.fillStyle = '#00214d'; ctx.fillRect(0, g.groundY, W, H - g.groundY);
+    // monitor glow
+    const mx = g.gx + W * .1, my = g.groundY - H * .2;
+    const glow = ctx.createRadialGradient(mx, my, 4, mx, my, W * .35); glow.addColorStop(0, 'rgba(79,195,247,.35)'); glow.addColorStop(1, 'rgba(79,195,247,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    // desk
+    ctx.fillStyle = '#0b3a78'; ctx.fillRect(g.gx - W * .05, g.groundY - H * .1, W * .3, 8); ctx.fillRect(g.gx + W * .2, g.groundY - H * .1, 6, H * .1);
+    // monitor
+    ctx.fillStyle = '#0d1b33'; ctx.fillRect(mx - W * .1, my - H * .07, W * .2, H * .11);
+    ctx.fillStyle = hurt > 0 ? '#ff4d4d' : '#4fc3f7'; ctx.globalAlpha = .9; ctx.fillRect(mx - W * .09, my - H * .062, W * .18, H * .094); ctx.globalAlpha = 1;
+    ctx.fillStyle = '#001a3d'; ctx.font = `900 ${Math.round(W * .035)}px Inter,sans-serif`; ctx.textAlign = 'center'; ctx.fillText(hurt > 0 ? 'LAG!' : 'WIN 4/5', mx, my - H * .006);
+    ctx.fillStyle = '#0d1b33'; ctx.fillRect(mx - 3, my + H * .04, 6, H * .03);
+    // chair + gamer
+    const cx = g.gx - W * .1, cy = g.groundY;
+    const bob = Math.sin(performance.now() / 180) * 1.5 + (hurt > 0 ? (Math.random() - .5) * 6 : 0);
+    ctx.fillStyle = '#123f80'; ctx.beginPath(); ctx.roundRect(cx - W * .085, cy - H * .25, W * .1, H * .17, 10); ctx.fill();
+    ctx.fillRect(cx - W * .07, cy - H * .09, W * .14, 7); ctx.fillRect(cx - 3, cy - H * .085, 6, H * .085);
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(cx - W * .055, cy - H * .2 + bob, W * .1, H * .12, 12); ctx.fill();
+    ctx.fillStyle = '#c98b5b'; ctx.beginPath(); ctx.arc(cx, cy - H * .235 + bob, W * .045, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1b1b1b'; ctx.beginPath(); ctx.arc(cx, cy - H * .245 + bob, W * .046, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#4fc3f7'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx, cy - H * .235 + bob, W * .052, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+    ctx.fillStyle = '#4fc3f7'; ctx.beginPath(); ctx.roundRect(cx + W * .04, cy - H * .245 + bob, 7, 14, 3); ctx.fill();
+    ctx.strokeStyle = '#c98b5b'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx + W * .03, cy - H * .16 + bob); ctx.lineTo(cx + W * .12, cy - H * .115); ctx.stroke();
+    if (hurt > 0) { ctx.fillStyle = 'rgba(255,60,60,' + (hurt * .35) + ')'; ctx.fillRect(0, 0, W, H); }
+    // items
+    for (const it of items) drawItem(it);
+    // pops
+    for (const p of pops) { ctx.globalAlpha = Math.max(0, p.t * 2); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1;
+    // shield
+    const sx = sh.x, sy = g.shY, w = g.shW;
+    ctx.shadowColor = '#4fc3f7'; ctx.shadowBlur = 18;
+    ctx.fillStyle = 'rgba(79,195,247,.92)'; ctx.beginPath(); ctx.moveTo(sx - w / 2, sy + 12); ctx.quadraticCurveTo(sx, sy - 44, sx + w / 2, sy + 12); ctx.lineTo(sx + w / 2 - 8, sy + 16); ctx.quadraticCurveTo(sx, sy - 8, sx - w / 2 + 8, sy + 16); ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx - w / 2, sy + 12); ctx.quadraticCurveTo(sx, sy - 44, sx + w / 2, sy + 12); ctx.stroke();
+    ctx.fillStyle = '#003781'; ctx.font = `900 ${Math.round(W * .036)}px Inter,sans-serif`; ctx.textAlign = 'center'; ctx.fillText('Allianz', sx, sy - 6);
+    ctx.restore();
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
+    step(dt); drawScene(dt);
+    if (!over || pops.length) raf = requestAnimationFrame(frame);
+  }
+  function step(dt) {
+    sh.x += (sh.tx - sh.x) * Math.min(1, dt * 16);
+    shake = Math.max(0, shake - dt * 3); hurt = Math.max(0, hurt - dt * 2.5);
+    for (const p of pops) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.t -= dt; }
+    for (let i = pops.length - 1; i >= 0; i--) if (pops[i].t <= 0) pops.splice(i, 1);
+    if (over) return;
+    left -= dt; document.getElementById('clk').textContent = Math.max(0, Math.ceil(left));
+    if (left <= 0) { end(false); return; }
+    next -= dt;
+    if (next <= 0 && items.length < 3) { spawn(); next = .55 + Math.random() * .2; }
+    const g = geo();
+    for (const it of items) {
+      const py = it.y; it.x += it.vx * dt; it.y += it.vy * dt;
+      if (py < g.shY - 6 && it.y >= g.shY - 6 && Math.abs(it.x - sh.x) < g.shW / 2 + 10) {
+        it.done = true; burst(it.x, g.shY - 8, it.kind === 'tea' ? '#e9f4ff' : it.kind === 'slipper' ? '#e04f5f' : '#ffd36b', 12);
+        got = Math.min(NEED, got + PER_BLOCK); draw();
+        const m = BLOCK_MSG[it.kind]; toast(m[Math.floor(Math.random() * m.length)]);
+        if (got >= NEED) { end(true); return; }
+      } else if (it.y >= g.groundY - 30) {
+        it.done = true; burst(it.x, it.y, '#ff6a3d', 8); shake = 1; hurt = 1;
+        toast(['Ouch. He wasn’t covered.', 'Lag spike!', 'That one hurt']['012'[Math.floor(Math.random() * 3)]]);
+      }
+    }
+    for (let i = items.length - 1; i >= 0; i--) if (items[i].done) items.splice(i, 1);
+  }
+  raf = requestAnimationFrame(frame);
+
+  function end(won) {
+    over = true; items.length = 0; got = NEED; draw();
+    setTimeout(() => {
+      app.querySelector('.arena').insertAdjacentHTML('afterend', `<div class="reveal"><div class="k">${won ? 'STREAK SAVED IN ' + Math.round(TIME - left) + ' SECONDS' : 'TIME! THE STREAK SURVIVES ANYWAY'}</div>
+      <div class="ar">${LINE}</div><p class="muted" style="margin:4px 0 0">Chaos still happened. It just landed softer. You know the feeling.</p>
+      <button class="btn" id="nx">Now meet the crowd</button></div>`);
+      document.getElementById('nx').onclick = pitch;
+      document.querySelector('.reveal').scrollIntoView({behavior: 'smooth', block: 'center'});
+    }, 500);
+  }
+}
+
+function pitch() {
+  cancelAnimationFrame(raf);
+  const pics = ['img/ess-hall.jpg', 'img/ess-win.jpg', 'img/ess-truck.jpg', 'img/ess-stage.jpg', 'img/ess-car.jpg', 'img/ess-purple.jpg', 'img/ess-final.jpg', IMG + 'img/g_selfie.jpg', IMG + 'img8/rb_wheel.jpg', IMG + 'img8/trophy.jpg', IMG + 'img8/crowd_phones.jpg'];
+  app.innerHTML = `<div class="ess">
+  <div class="hero"><img src="${IMG}img8/arena_high.jpg" alt="The ESS arena and stage from above" onerror="this.onerror=null;this.src='img/ess-hall.jpg'"><div class="in">
+   <div class="ek">ESS 2027 · LATE SEPTEMBER · HASSAN MOSTAFA HALL, CAIRO</div>
+   <h2>11,000 gamers. Two days. All the chaos, covered by Allianz.</h2>
+   <p style="margin:0;color:#d5dcf0">ESS is Egypt's biggest esports summit, run by FWZ. Two days of finals, creators and a generation just starting to think about cover.</p></div></div>
+  <div class="pad"><div class="estats">
+   <div class="estat"><b>11,000+</b><span>attendees over two days at ESS 2026</span></div>
+   <div class="estat"><b>55M+</b><span>views</span></div>
+   <div class="estat"><b>500+</b><span>creators posting from the event</span></div>
+   <div class="estat"><b>Gen Z</b><span>the core of a 13–40 crowd</span></div>
+  </div></div>
+  <div class="strip" aria-label="Photos from ESS 2026">${pics.map(p => `<img src="${p}" alt="ESS 2026" loading="lazy" onerror="this.remove()">`).join('')}</div>
+  <div class="pad">
+   <h3>Three ways Allianz can own ESS 2027</h3>
+   <div class="idea"><b>Own the Esports Arena.</b> Your brand on the stage, screens and live stream, where the finals happen.</div>
+   <div class="idea"><b>Power the Gen Gamers area.</b> Every gaming station protected by Allianz, with Allianz prizes players win with app points.</div>
+   <div class="idea"><b>Your own booth, boosted by the FWZ App.</b> Your activation, pushed to 12,000+ active app users.</div>
+   <div class="cta"><div style="font:700 13px 'Chakra Petch',sans-serif">YOUR MOVE</div><b>Reply "COVERED" to my email and I'll send you the full ESS 2027 plan for Allianz.</b></div>
+   <div class="sig"><b>Yasmine Mokhtar</b>, Business Development Manager, FWZ<br>yasmine.mokhtar@fwz.gg <button class="copy" id="cp">Copy email</button></div>
+   <a class="go-ess" href="https://ess.gg/pages/ess-2027/" target="_blank" rel="noopener">Step inside ESS 2027 →</a>
+   <p class="note">Photos from past ESS editions. Figures from the ESS 2026 event report.</p>
+  </div></div>`;
+  document.getElementById('cp').onclick = async () => { try { await navigator.clipboard.writeText('yasmine.mokhtar@fwz.gg'); toast('Email copied'); } catch (e) { toast('yasmine.mokhtar@fwz.gg'); } };
+  scrollTo(0, 0);
+}
+intro();
+}
+</script>
+</body>
+</html>
