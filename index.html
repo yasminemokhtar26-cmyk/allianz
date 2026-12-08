@@ -168,8 +168,18 @@ function play() {
     ctx.fillStyle = '#0b3a78'; ctx.fillRect(g.gx - W * .05, g.groundY - H * .1, W * .3, 8); ctx.fillRect(g.gx + W * .2, g.groundY - H * .1, 6, H * .1);
     // monitor
     ctx.fillStyle = '#0d1b33'; ctx.fillRect(mx - W * .1, my - H * .07, W * .2, H * .11);
-    ctx.fillStyle = hurt > 0 ? '#ff4d4d' : '#4fc3f7'; ctx.globalAlpha = .9; ctx.fillRect(mx - W * .09, my - H * .062, W * .18, H * .094); ctx.globalAlpha = 1;
-    ctx.fillStyle = '#001a3d'; ctx.font = `900 ${Math.round(W * .035)}px Inter,sans-serif`; ctx.textAlign = 'center'; ctx.fillText(hurt > 0 ? 'LAG!' : 'WIN 4/5', mx, my - H * .006);
+    { const x0 = mx - W * .09, y0 = my - H * .062, sw = W * .18, shh = H * .094, t = performance.now() / 1000;
+      ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, sw, shh); ctx.clip();
+      ctx.fillStyle = '#0a2a1a'; ctx.fillRect(x0, y0, sw, shh);
+      ctx.fillStyle = '#1f7a3a'; ctx.fillRect(x0, y0 + shh * .35, sw, shh * .65);
+      ctx.fillStyle = '#ff9d5c'; ctx.fillRect(x0, y0, sw, shh * .35);
+      ctx.fillStyle = '#3a3f4a'; ctx.beginPath(); ctx.moveTo(mx - sw * .06, y0 + shh * .35); ctx.lineTo(mx + sw * .06, y0 + shh * .35); ctx.lineTo(mx + sw * .42, y0 + shh); ctx.lineTo(mx - sw * .42, y0 + shh); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fff'; for (let k = 0; k < 4; k++) { const f = ((t * 1.6 + k / 4) % 1), yy = y0 + shh * (.35 + .65 * f * f), ww = 1 + f * 3, hh = 2 + f * 7; ctx.fillRect(mx - ww / 2, yy, ww, hh); }
+      const cxr = mx + Math.sin(t * 2.2) * sw * .12;
+      ctx.fillStyle = '#e53935'; ctx.beginPath(); ctx.roundRect(cxr - sw * .08, y0 + shh * .68, sw * .16, shh * .2, 3); ctx.fill();
+      ctx.fillStyle = '#111'; ctx.fillRect(cxr - sw * .09, y0 + shh * .82, sw * .04, shh * .08); ctx.fillRect(cxr + sw * .05, y0 + shh * .82, sw * .04, shh * .08);
+      if (hurt > 0) { ctx.fillStyle = `rgba(255,60,60,${.6 * hurt})`; ctx.fillRect(x0, y0, sw, shh); ctx.fillStyle = 'rgba(255,255,255,.5)'; for (let k = 0; k < 5; k++) ctx.fillRect(x0, y0 + Math.random() * shh, sw, 2); }
+      ctx.restore(); }
     ctx.fillStyle = '#0d1b33'; ctx.fillRect(mx - 3, my + H * .04, 6, H * .03);
     // chair + gamer
     const cx = g.gx - W * .1, cy = g.groundY;
