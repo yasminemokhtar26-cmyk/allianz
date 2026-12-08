@@ -32,13 +32,13 @@ h1 span{color:var(--sky)}
 .rule b{display:block;color:var(--txt);font-size:15px}
 .hud{display:flex;justify-content:space-between;align-items:center}
 .clock{font:900 30px Inter,sans-serif;color:var(--sky)}
-.line{min-height:64px;margin:8px 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:clamp(28px,8.5vw,38px);color:var(--sky);padding:4px 10px}
+.line{min-height:64px;margin:8px 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:clamp(24px,7.4vw,34px);color:var(--sky);padding:4px 10px;white-space:nowrap}
 .line .ghost{color:#24497f}
 .arena{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000c22}
 .arena canvas{display:block;width:100%;aspect-ratio:3/4;touch-action:none;cursor:grab}
 .hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:800 13px Inter,sans-serif;color:#fff;opacity:.85;pointer-events:none;transition:opacity .4s}
 .reveal{text-align:center;margin-top:18px}
-.reveal .ar{font-size:clamp(38px,11vw,52px);color:var(--sky);line-height:1.35}
+.reveal .ar{white-space:nowrap;font-size:clamp(30px,9vw,44px);color:var(--sky);line-height:1.35}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--txt);color:var(--bg);padding:9px 16px;border-radius:10px;font:800 15px Inter,sans-serif;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;white-space:nowrap}
 .toast.on{opacity:1}
 /* ESS page */
@@ -73,7 +73,7 @@ h1 span{color:var(--sky)}
 document.addEventListener('dblclick', e => e.preventDefault(), {passive: false});
 document.addEventListener('gesturestart', e => e.preventDefault(), {passive: false});
 {
-const LINE = 'إجهز للدنيا تجهزلك';
+const LINE = 'نفس الموقف بس مطمن';
 const CHARS = [...LINE];
 const NEED = CHARS.filter(c => c !== ' ').length;
 const PER_BLOCK = 2, TIME = 12;
@@ -90,7 +90,7 @@ function intro() {
   cancelAnimationFrame(raf);
   app.innerHTML = `<div class="k">A GAME FOR THE ALLIANZ TEAM · FROM YASMINE AT FWZ</div>
   <h1>Shield the <span>streak</span></h1>
-  <p>Final round. Your gamer is one win away from the trophy, and the sky picked today to fall. You have <b>${TIME} seconds</b>: drag the shield, keep the chaos off him, and unlock a line you already know.</p>
+  <p>Final round. Your gamer is one win away from the trophy, and the sky picked today to fall. First, watch it go wrong. Then rewind and play it again, this time with you holding the shield. You have <b>${TIME} seconds</b> to keep the chaos off him and unlock how the moment ends.</p>
   <div class="rules"><div class="rule">${SHIELD_SVG}<b>Drag the shield</b>left and right</div><div class="rule">${CHAOS_SVG}<b>Block the chaos</b>fireballs, lightning, flying tea</div></div>
   <button class="btn" id="go">Start the round</button>`;
   document.getElementById('go').onclick = play;
@@ -99,13 +99,13 @@ function intro() {
 function play() {
   app.innerHTML = `<div class="hud"><span class="k">SHIELD THE STREAK</span><span class="clock" id="clk">${TIME}</span></div>
   <div class="line ar" id="ln"></div>
-  <div class="arena"><canvas id="cv" aria-label="Game area: drag to move the shield"></canvas><div class="hint" id="hint">← Drag the shield →</div></div>`;
+  <div class="arena"><canvas id="cv" aria-label="Game area: drag to move the shield"></canvas><div class="hint" id="hint" style="opacity:0">← Drag the shield →</div></div>`;
   const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   let W = 0, H = 0;
   const size = () => { W = cv.clientWidth; H = W * 4 / 3; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
   size(); addEventListener('resize', size);
-  let got = 0, left = TIME, over = false, next = .5, shake = 0, hurt = 0, kindIdx = 0;
+  let phase = 'without', pt = 0, got = 0, left = TIME, over = false, next = .5, shake = 0, hurt = 0, kindIdx = 0;
   const sh = {x: W / 2, tx: W / 2};
   const items = [], pops = [];
   const stars = Array.from({length: 40}, () => [Math.random(), Math.random() * .55, Math.random() * 1.4 + .3]);
@@ -188,12 +188,17 @@ function play() {
     for (const it of items) drawItem(it);
     // pops
     for (const p of pops) { ctx.globalAlpha = Math.max(0, p.t * 2); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1;
+    if (phase === 'without') { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, W, 44); ctx.fillStyle = '#ff8a7a'; ctx.font = `900 ${Math.round(W * .045)}px Inter,sans-serif`; ctx.textAlign = 'center'; ctx.fillText('WITHOUT COVER', W / 2, 29); ctx.restore(); return; }
+    if (phase === 'rewind') { const a = Math.min(1, pt * 3); ctx.fillStyle = `rgba(0,26,61,${.75 * a})`; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = `rgba(255,255,255,${.12 * a})`; for (let y = (performance.now() / 4) % 8; y < H; y += 8) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      ctx.globalAlpha = a; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = `900 ${Math.round(W * .11)}px Inter,sans-serif`; ctx.fillText('⏪ REWIND', W / 2, H * .42);
+      ctx.fillStyle = '#4fc3f7'; ctx.font = `800 ${Math.round(W * .05)}px Inter,sans-serif`; ctx.fillText('Same moment. Now you’re covered.', W / 2, H * .5); ctx.globalAlpha = 1; ctx.restore(); return; }
     // shield
     const sx = sh.x, sy = g.shY, w = g.shW;
     ctx.shadowColor = '#4fc3f7'; ctx.shadowBlur = 18;
     ctx.fillStyle = 'rgba(79,195,247,.92)'; ctx.beginPath(); ctx.moveTo(sx - w / 2, sy + 12); ctx.quadraticCurveTo(sx, sy - 44, sx + w / 2, sy + 12); ctx.lineTo(sx + w / 2 - 8, sy + 16); ctx.quadraticCurveTo(sx, sy - 8, sx - w / 2 + 8, sy + 16); ctx.closePath(); ctx.fill();
     ctx.shadowBlur = 0; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx - w / 2, sy + 12); ctx.quadraticCurveTo(sx, sy - 44, sx + w / 2, sy + 12); ctx.stroke();
-    ctx.fillStyle = '#003781'; ctx.font = `900 ${Math.round(W * .036)}px Inter,sans-serif`; ctx.textAlign = 'center'; ctx.fillText('COVERED', sx, sy - 6);
+    ctx.fillStyle = '#003781'; ctx.font = `900 ${Math.round(W * .03)}px Inter,sans-serif`; ctx.textAlign = 'center'; ctx.fillText('COVERED', sx, sy - 1);
     ctx.restore();
   }
 
@@ -209,6 +214,19 @@ function play() {
     for (const p of pops) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.t -= dt; }
     for (let i = pops.length - 1; i >= 0; i--) if (pops[i].t <= 0) pops.splice(i, 1);
     if (over) return;
+    if (phase !== 'with') {
+      pt += dt; const g = geo();
+      if (phase === 'without') {
+        if ((pt > .1 && kindIdx === 0) || (pt > .8 && kindIdx === 1)) {
+          const sx = W * (kindIdx ? .8 : .25), sy = -20, T = 1.1;
+          items.push({kind: 'fire', x: sx, y: sy, vx: (g.gx - W * .05 - sx) / T, vy: (g.groundY - 60 - sy) / T, rot: 0, done: false}); kindIdx++; }
+        for (const it of items) { it.x += it.vx * dt; it.y += it.vy * dt;
+          if (it.y >= g.groundY - 60) { it.done = true; burst(it.x, it.y, '#ff6a3d', 14); shake = 1; hurt = 1; } }
+        for (let i = items.length - 1; i >= 0; i--) if (items[i].done) items.splice(i, 1);
+        if (pt > 2.5) { phase = 'rewind'; pt = 0; items.length = 0; }
+      } else if (pt > 1.3) { phase = 'with'; kindIdx = 0; next = .4; document.getElementById('hint').style.opacity = .85; }
+      return;
+    }
     left -= dt; document.getElementById('clk').textContent = Math.max(0, Math.ceil(left));
     if (left <= 0) { end(false); return; }
     next -= dt;
@@ -234,7 +252,7 @@ function play() {
     over = true; items.length = 0; got = NEED; draw();
     setTimeout(() => {
       app.querySelector('.arena').insertAdjacentHTML('afterend', `<div class="reveal"><div class="k">${won ? 'STREAK SAVED IN ' + Math.round(TIME - left) + ' SECONDS' : 'TIME! THE STREAK SURVIVES ANYWAY'}</div>
-      <div class="ar">${LINE}</div><p class="muted" style="margin:4px 0 0">Chaos still happened. It just landed softer. You know the feeling.</p>
+      <div class="ar">${LINE}</div><p class="muted" style="margin:4px 0 0">Same chaos. Different ending. That’s the whole idea.</p>
       <button class="btn" id="nx">Now meet the crowd</button></div>`);
       document.getElementById('nx').onclick = pitch;
       document.querySelector('.reveal').scrollIntoView({behavior: 'smooth', block: 'center'});
