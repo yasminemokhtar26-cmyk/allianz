@@ -41,29 +41,6 @@ h1 span{color:var(--sky)}
 .reveal .ar{white-space:nowrap;font-size:clamp(24px,7.4vw,38px);color:var(--sky);line-height:1.35}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--txt);color:var(--bg);padding:9px 16px;border-radius:10px;font:800 15px Inter,sans-serif;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;white-space:nowrap}
 .toast.on{opacity:1}
-/* ESS page */
-.ess{background:var(--ess);margin:-14px -14px -24px;padding:0 0 calc(24px + env(safe-area-inset-bottom))}
-.hero{position:relative;min-height:330px;background:#0a1020;overflow:hidden}
-.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
-.hero .in{position:relative;padding:calc(18px + env(safe-area-inset-top)) 16px 18px;display:flex;flex-direction:column;justify-content:flex-end;min-height:330px;background:linear-gradient(transparent 20%,rgba(10,16,32,.95))}
-.ek{font:700 13px 'Chakra Petch',sans-serif;color:var(--lime);letter-spacing:.5px}
-.ess h2{font:700 34px/1.05 'Chakra Petch',sans-serif;margin:6px 0 8px;text-wrap:balance}
-.ess h3{font:700 22px/1.1 'Chakra Petch',sans-serif;margin:22px 0 8px}
-.ess .pad{padding:0 16px}
-.estats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
-.estat{background:var(--ess2);border:1px solid #1e2a4d;border-radius:12px;padding:12px}
-.estat b{display:block;font:700 30px 'Chakra Petch',sans-serif;color:var(--lime)}
-.estat span{font-size:13px;color:#b8c3e0}
-.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 16px 8px;margin:0 0 4px}
-.strip img{flex:none;width:72%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;scroll-snap-align:start;background:#111a33}
-.idea{background:var(--ess2);border-left:3px solid var(--cyan);border-radius:10px;padding:12px 14px;margin:8px 0}
-.idea b{color:var(--cyan)}
-.cta{background:var(--lime);color:var(--ess);border-radius:14px;padding:16px;margin:16px 0 0}
-.cta b{font:700 22px/1.15 'Chakra Petch',sans-serif;display:block}
-.sig{margin-top:14px;font-size:14px;color:#b8c3e0}.sig b{color:#fff}
-.copy{background:transparent;border:1px solid #2b3a66;border-radius:8px;padding:6px 12px;font-size:13px;margin-left:6px}
-.note{font-size:12px;color:#7d89aa;margin-top:10px}
-.go-ess{display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--lime);color:var(--ess);border-radius:12px;width:100%;min-height:54px;margin-top:14px;font:700 17px 'Chakra Petch',sans-serif;letter-spacing:.5px}
 </style>
 </head>
 <body>
@@ -77,7 +54,6 @@ const LINE = 'دائماً مأمنينك ومطمنينك';
 const CHARS = LINE.match(/\S[\u064B-\u0652]*|\s/g);
 const NEED = CHARS.filter(c => c !== ' ').length;
 const PER_BLOCK = 3, TIME = 12;
-const IMG = 'https://ess.gg/wp-content/uploads/html-page-publisher/ess-2027/assets/';
 const app = document.getElementById('app');
 const toast = t => { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 900); };
 let raf = 0;
@@ -262,42 +238,15 @@ function play() {
       app.querySelector('.arena').insertAdjacentHTML('afterend', `<div class="reveal"><div class="k">${won ? 'STREAK SAVED IN ' + Math.round(TIME - left) + ' SECONDS' : 'TIME! THE STREAK SURVIVES ANYWAY'}</div>
       <div class="ar">${LINE}</div><p class="muted" style="margin:4px 0 0">Same chaos. Different ending. That’s the whole idea.</p>
       <button class="btn" id="nx">Now meet the crowd</button></div>`);
-      document.getElementById('nx').onclick = pitch;
+      document.getElementById('nx').onclick = () => { FWZCrowd.show({brand: 'Allianz', ask: 'Reply "COVERED" to my email and I\'ll send you the full ESS 2027 plan for Allianz.'}); scrollTo(0, 0); };
       document.querySelector('.reveal').scrollIntoView({behavior: 'smooth', block: 'center'});
     }, 500);
   }
 }
 
-function pitch() {
-  cancelAnimationFrame(raf);
-  const pics = ['img/ess-hall.jpg', 'img/ess-win.jpg', 'img/ess-truck.jpg', 'img/ess-stage.jpg', 'img/ess-car.jpg', 'img/ess-purple.jpg', 'img/ess-final.jpg', IMG + 'img/g_selfie.jpg', IMG + 'img8/rb_wheel.jpg', IMG + 'img8/trophy.jpg', IMG + 'img8/crowd_phones.jpg'];
-  app.innerHTML = `<div class="ess">
-  <div class="hero"><img src="${IMG}img8/arena_high.jpg" alt="The ESS arena and stage from above" onerror="this.onerror=null;this.src='img/ess-hall.jpg'"><div class="in">
-   <div class="ek">ESS 2027 · LATE SEPTEMBER · HASSAN MOSTAFA HALL, CAIRO</div>
-   <h2>11,000 gamers. Two days. All the chaos, covered by Allianz.</h2>
-   <p style="margin:0;color:#d5dcf0">ESS is Egypt's biggest esports summit, run by FWZ. Two days of finals, creators and a generation just starting to think about cover.</p></div></div>
-  <div class="pad"><div class="estats">
-   <div class="estat"><b>11,000+</b><span>attendees over two days at ESS 2026</span></div>
-   <div class="estat"><b>55M+</b><span>views</span></div>
-   <div class="estat"><b>500+</b><span>creators posting from the event</span></div>
-   <div class="estat"><b>Gen Z</b><span>the core of a 13–40 crowd</span></div>
-  </div></div>
-  <div class="strip" aria-label="Photos from ESS 2026">${pics.map(p => `<img src="${p}" alt="ESS 2026" loading="lazy" onerror="this.remove()">`).join('')}</div>
-  <div class="pad">
-   <h3>Three ways Allianz can own ESS 2027</h3>
-   <div class="idea"><b>Own the Esports Arena.</b> Your brand on the stage, screens and live stream, where the finals happen.</div>
-   <div class="idea"><b>Power the Gen Gamers area.</b> Every gaming station protected by Allianz, with Allianz prizes players win with app points.</div>
-   <div class="idea"><b>Your own booth, boosted by the FWZ App.</b> Your activation, pushed to 12,000+ active app users.</div>
-   <div class="cta"><div style="font:700 13px 'Chakra Petch',sans-serif">YOUR MOVE</div><b>Reply "COVERED" to my email and I'll send you the full ESS 2027 plan for Allianz.</b></div>
-   <div class="sig"><b>Yasmine Mokhtar</b>, Business Development Manager, FWZ<br>yasmine.mokhtar@fwz.gg <button class="copy" id="cp">Copy email</button></div>
-   <a class="go-ess" href="https://ess.gg/pages/ess-2027/" target="_blank" rel="noopener">Step inside ESS 2027 →</a>
-   <p class="note">Photos from past ESS editions. Figures from the ESS 2026 event report.</p>
-  </div></div>`;
-  document.getElementById('cp').onclick = async () => { try { await navigator.clipboard.writeText('yasmine.mokhtar@fwz.gg'); toast('Email copied'); } catch (e) { toast('yasmine.mokhtar@fwz.gg'); } };
-  scrollTo(0, 0);
-}
 intro();
 }
 </script>
+<script src="fwz-crowd/fwz-crowd.js"></script>
 </body>
 </html>
